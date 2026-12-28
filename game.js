@@ -137,6 +137,7 @@
     draw();
   }
 
+  // TABLERO DENSO: 12 filas, desde 2 hasta 13 clavijas.
   function buildBoard() {
     pegs = [];
 
@@ -144,10 +145,10 @@
     const spacing = Math.min(23, (width - 48) / ROWS);
     const top = 55;
     const bottom = height - 70;
-    const verticalGap = (bottom - top) / ROWS;
+    const verticalGap = (bottom - top) / (ROWS - 1);
 
     for (let row = 0; row < ROWS; row++) {
-      const count = row + 1;
+      const count = row + 2;
       const y = top + row * verticalGap;
 
       for (let col = 0; col < count; col++) {
@@ -172,7 +173,6 @@
     };
   }
 
-  // Cada lanzamiento comienza en una posición ligeramente distinta.
   function launchCoin() {
     if (coin) return;
 
@@ -216,19 +216,16 @@
       coin.y += coin.vy * step;
       coin.rotation += coin.vx * step * 0.025;
 
-      // Pared izquierda.
       if (coin.x < 13 + coinRadius) {
         coin.x = 13 + coinRadius;
         coin.vx = Math.abs(coin.vx) * 0.72;
       }
 
-      // Pared derecha.
       if (coin.x > width - 13 - coinRadius) {
         coin.x = width - 13 - coinRadius;
         coin.vx = -Math.abs(coin.vx) * 0.72;
       }
 
-      // Colisiones físicas con los pines.
       for (const peg of pegs) {
         const dx = coin.x - peg.x;
         const dy = coin.y - peg.y;
@@ -251,13 +248,11 @@
             coin.vy -= restitution * velocity * ny;
           }
 
-          // Pequeña variación para evitar trayectorias simétricas.
           coin.vx += (Math.random() - 0.5) * 32;
           coin.vx = Math.max(-210, Math.min(210, coin.vx));
         }
       }
 
-      // Entrada en una casilla inferior.
       const slots = getSlotGeometry();
 
       if (coin && coin.y + coinRadius >= slots.top) {
