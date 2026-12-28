@@ -6,8 +6,7 @@
   const ROWS = 12;
   const COST = 1;
 
-  // Premios de las 13 casillas inferiores.
-  const MULTIPLIERS = [10, 5, 2, 1, 0, 0, 1, 0, 0, 1, 2, 5, 10];
+  const MULTIPLIERS = [10, 5, 2, 1, 1, 1, 1, 1, 1, 1, 2, 5, 10];
 
   const state = {
     credits: 100,
@@ -41,7 +40,6 @@
   let coin = null;
   let lastTime = 0;
   let toastTimer = null;
-  let completed = 0;
 
   const coinRadius = 7;
 
@@ -63,7 +61,7 @@
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (error) {
-      console.warn("No se pudo guardar la partida.", error);
+      console.warn("No se pudo guardar.", error);
     }
   }
 
@@ -96,9 +94,8 @@
     ui.level.textContent = String(level).padStart(2, "0");
 
     const progress = state.earned % 100;
-    ui.progressText.textContent =
-      `${format(progress)} / 100`;
 
+    ui.progressText.textContent = `${progress} / 100`;
     ui.progressFill.style.width = `${progress}%`;
 
     ui.progressMessage.textContent =
@@ -116,18 +113,12 @@
       return;
     }
 
-    ui.history.innerHTML = state.history.map(item => {
-      const positive = item.prize > 0 ? "positive" : "";
-
-      return `
-        <div class="history-item">
-          <span>${item.multiplier}x · ${item.time}</span>
-          <strong class="${positive}">
-            ${item.prize > 0 ? "+" : ""}${item.prize} créditos
-          </strong>
-        </div>
-      `;
-    }).join("");
+    ui.history.innerHTML = state.history.map(item => `
+      <div class="history-item">
+        <span>${item.multiplier}x · ${item.time}</span>
+        <strong class="positive">+${item.prize} créditos</strong>
+      </div>
+    `).join("");
   }
 
   function resize() {
@@ -160,13 +151,10 @@
       const y = top + row * verticalGap;
 
       for (let col = 0; col < count; col++) {
-        const x = center + (col - (count - 1) / 2) * spacing;
+        const x = center +
+          (col - (count - 1) / 2) * spacing;
 
-        pegs.push({
-          x,
-          y,
-          r: 3.1
-        });
+        pegs.push({ x, y, r: 3.1 });
       }
     }
   }
@@ -175,11 +163,16 @@
     const left = 13;
     const right = width - 13;
     const slotWidth = (right - left) / MULTIPLIERS.length;
-    const top = height - 49;
 
-    return { left, right, slotWidth, top };
+    return {
+      left,
+      right,
+      slotWidth,
+      top: height - 49
+    };
   }
 
+  // Cada lanzamiento comienza en una posición ligeramente distinta.
   function launchCoin() {
     if (coin) return;
 
@@ -192,15 +185,18 @@
     state.credits -= COST;
     state.launches++;
 
+    const spread = Math.min(width * 0.27, 75);
+
     coin = {
-      x: width / 2 + (Math.random() - 0.5) * 8,
+      x: width / 2 + (Math.random() - 0.5) * spread,
       y: 23,
-      vx: (Math.random() - 0.5) * 30,
-      vy: 15,
+      vx: (Math.random() - 0.5) * 100,
+      vy: 20,
       rotation: 0
     };
 
     ui.message.textContent = "¡Moneda en movimiento!";
+
     render();
     save();
   }
@@ -209,7 +205,7 @@
     if (!coin) return;
 
     const gravity = 850;
-    const steps = Math.max(1, Math.ceil(dt / 0.008));
+    const steps = Math.max(1, Math.ceil(dt / 0.006));
     const step = dt / steps;
 
     for (let s = 0; s < steps; s++) {
@@ -220,25 +216,26 @@
       coin.y += coin.vy * step;
       coin.rotation += coin.vx * step * 0.025;
 
-      // Rebote contra las paredes.
+      // Pared izquierda.
       if (coin.x < 13 + coinRadius) {
         coin.x = 13 + coinRadius;
-        coin.vx = Math.abs(coin.vx) * 0.75;
+        coin.vx = Math.abs(coin.vx) * 0.72;
       }
 
+      // Pared derecha.
       if (coin.x > width - 13 - coinRadius) {
         coin.x = width - 13 - coinRadius;
-        coin.vx = -Math.abs(coin.vx) * 0.75;
+        coin.vx = -Math.abs(coin.vx) * 0.72;
       }
 
-      // Colisiones contra los pines.
+      // Colisiones físicas con los pines.
       for (const peg of pegs) {
         const dx = coin.x - peg.x;
         const dy = coin.y - peg.y;
         const distance = Math.hypot(dx, dy);
         const minimum = coinRadius + peg.r;
 
-        if (distance < minimum && distance > 0) {
+        if (distance < minimum && distance > 0.001) {
           const nx = dx / distance;
           const ny = dy / distance;
 
@@ -248,20 +245,22 @@
           const velocity = coin.vx * nx + coin.vy * ny;
 
           if (velocity < 0) {
-            const bounce = 1.65;
-            coin.vx -= bounce * velocity * nx;
-            coin.vy -= bounce * velocity * ny;
+            const restitution = 1.55;
+
+            coin.vx -= restitution * velocity * nx;
+            coin.vy -= restitution * velocity * ny;
           }
 
-          coin.vx += (Math.random() - 0.5) * 24;
-          coin.vx = Math.max(-240, Math.min(240, coin.vx));
+          // Pequeña variación para evitar trayectorias simétricas.
+          coin.vx += (Math.random() - 0.5) * 32;
+          coin.vx = Math.max(-210, Math.min(210, coin.vx));
         }
       }
 
-      // Llegada a las casillas inferiores.
+      // Entrada en una casilla inferior.
       const slots = getSlotGeometry();
 
-      if (coin.y + coinRadius >= slots.top) {
+      if (coin && coin.y + coinRadius >= slots.top) {
         const index = Math.max(
           0,
           Math.min(
@@ -281,11 +280,12 @@
     const multiplier = MULTIPLIERS[index];
     const prize = multiplier * COST;
 
+    const previousEarned = state.earned;
+
     state.credits += prize;
     state.earned += prize;
 
-    const now = new Date();
-    const time = now.toLocaleTimeString("es-ES", {
+    const time = new Date().toLocaleTimeString("es-ES", {
       hour: "2-digit",
       minute: "2-digit"
     });
@@ -299,20 +299,17 @@
     state.history = state.history.slice(0, 8);
 
     coin = null;
-    completed++;
 
-    if (prize > 0) {
-      ui.message.textContent =
-        `¡Premio! Ganaste ${prize} créditos con ${multiplier}x.`;
-      showToast(`¡${multiplier}x! +${prize} créditos`);
-    } else {
-      ui.message.textContent =
-        "La moneda cayó en 0x. ¡Inténtalo otra vez!";
-      showToast("0x · Sin premio");
-    }
+    ui.message.textContent =
+      `¡Premio! Ganaste ${prize} créditos con ${multiplier}x.`;
 
-    if (state.earned > 0 && state.earned % 100 < prize) {
-      showToast("¡Has alcanzado un nuevo nivel!");
+    showToast(`¡${multiplier}x! +${prize} créditos`);
+
+    if (
+      Math.floor(state.earned / 100) >
+      Math.floor(previousEarned / 100)
+    ) {
+      setTimeout(() => showToast("¡Nuevo nivel desbloqueado!"), 500);
     }
 
     render();
@@ -370,7 +367,6 @@
 
       let color = "#26e6dc";
 
-      if (multiplier === 0) color = "#7797a5";
       if (multiplier >= 2) color = "#ffc857";
       if (multiplier >= 5) color = "#ff9e47";
       if (multiplier === 10) color = "#ff668b";
@@ -384,7 +380,6 @@
       );
 
       ctx.strokeStyle = color + "70";
-      ctx.lineWidth = 1;
       ctx.strokeRect(
         x + 1,
         slots.top,
@@ -396,6 +391,7 @@
       ctx.font = "bold 10px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+
       ctx.fillText(
         `${multiplier}x`,
         x + slots.slotWidth / 2,
@@ -415,6 +411,7 @@
     ctx.shadowBlur = 18;
 
     const gradient = ctx.createRadialGradient(-3, -3, 1, 0, 0, 9);
+
     gradient.addColorStop(0, "#fff6c5");
     gradient.addColorStop(0.5, "#ffc857");
     gradient.addColorStop(1, "#a85c12");
@@ -453,7 +450,6 @@
     requestAnimationFrame(loop);
   }
 
-  // Navegación provisional.
   document.querySelectorAll(".nav-item").forEach(button => {
     button.addEventListener("click", () => {
       document.querySelectorAll(".nav-item").forEach(item => {
@@ -463,10 +459,12 @@
       button.classList.add("active");
 
       if (button.dataset.tab !== "vault") {
-        showToast("Esta sección llegará en una próxima actualización");
+        showToast("Esta sección llegará próximamente");
+
         setTimeout(() => {
           button.classList.remove("active");
-          document.querySelector('[data-tab="vault"]').classList.add("active");
+          document.querySelector('[data-tab="vault"]')
+            .classList.add("active");
         }, 1200);
       }
     });
@@ -479,13 +477,12 @@
   });
 
   window.addEventListener("pagehide", save);
-
   window.addEventListener("resize", resize);
 
   load();
   resize();
   render();
-  requestAnimationFrame(loop);
 
+  requestAnimationFrame(loop);
   setInterval(save, 10000);
 })();
