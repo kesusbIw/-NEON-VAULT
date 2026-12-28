@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07131b">
+  <title>NEON VAULT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">NV</div>
+        <div><div class="brand-name">NEON <span>VAULT</span></div><div class="brand-sub">COIN INDUSTRIES</div></div>
+      </div>
+      <div class="wallet">
+        <span class="wallet-label">CRÉDITOS</span>
+        <strong id="credits">0</strong>
+        <span class="coin-mini">◈</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-row">
+        <div>
+          <div class="eyebrow">SECTOR 01 / ONLINE</div>
+          <h1>FÁBRICA <span>NEÓN</span></h1>
+          <p class="muted">Tu imperio comienza con una moneda.</p>
+        </div>
+        <div class="level-chip"><small>NIVEL</small><b id="level">01</b></div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card"><span>PRODUCCIÓN</span><strong id="rate">0</strong><small>créditos / seg</small></article>
+        <article class="stat-card"><span>TOTAL GANADO</span><strong id="earned">0</strong><small>créditos acumulados</small></article>
+      </section>
+
+      <section class="machine-panel" aria-label="Máquina de monedas">
+        <div class="machine-head">
+          <div><span class="eyebrow">MÓDULO ACTIVO</span><h2>REACTOR <span>01</span></h2></div>
+          <div class="status"><i></i> ESTABLE</div>
+        </div>
+        <div class="machine-stage" id="machineStage">
+          <div class="scanline"></div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="reactor">
+            <div class="reactor-core"><span>NV</span></div>
+            <div class="reactor-ring"></div>
+            <div class="reactor-bolt bolt-a"></div><div class="reactor-bolt bolt-b"></div>
+            <div class="reactor-bolt bolt-c"></div><div class="reactor-bolt bolt-d"></div>
+          </div>
+          <div class="drop-zone">TAP TO DEPLOY</div>
+          <div id="coinLayer" class="coin-layer"></div>
+          <div class="machine-base"><span>ENERGY CONTAINMENT SYSTEM</span><b>01</b></div>
+        </div>
+        <div class="machine-controls">
+          <div class="tap-info"><span class="pulse-dot"></span><span>TOCA PARA GENERAR CRÉDITOS</span></div>
+          <button id="dropButton" class="primary-btn"><span>＋</span> LANZAR MONEDA <b>+1</b></button>
+          <div class="hint">Cada toque genera 1 crédito. Las monedas automáticas llegarán con las mejoras.</div>
+        </div>
+      </section>
+
+      <section class="progress-card">
+        <div class="progress-top"><span>PROGRESO DEL SECTOR</span><b id="progressText">0 / 100</b></div>
+        <div class="progress-track"><div id="progressFill"></div></div>
+        <p id="progressMessage">Alcanza 100 créditos para completar tu primer objetivo.</p>
+      </section>
+
+      <section class="bottom-preview">
+        <div class="section-heading"><div><span class="eyebrow">PRÓXIMAMENTE</span><h2>EXPANDE TU VAULT</h2></div><span class="lock-icon">⌑</span></div>
+        <div class="feature-grid">
+          <div class="feature-card"><span class="feature-icon">⬡</span><b>MEJORAS</b><small>Potencia y velocidad</small></div>
+          <div class="feature-card"><span class="feature-icon">▦</span><b>MÁQUINAS</b><small>Nuevos reactores</small></div>
+          <div class="feature-card"><span class="feature-icon">✧</span><b>COLECCIÓN</b><small>Objetos especiales</small></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-tab="vault"><span>◈</span><small>VAULT</small></button>
+      <button class="nav-item" data-tab="upgrades"><span>⬆</span><small>MEJORAS</small></button>
+      <button class="nav-item" data-tab="machines"><span>▦</span><small>MÁQUINAS</small></button>
+      <button class="nav-item" data-tab="collection"><span>✧</span><small>OBJETOS</small></button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
